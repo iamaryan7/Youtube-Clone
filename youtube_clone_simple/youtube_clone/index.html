@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <title>YouTube UI Clone</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+      <a class="brand" href="#" aria-label="Home"><span class="brand-mark">▶</span><span>YouTube</span><sup>clone</sup></a>
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Search videos" autocomplete="off" />
+        <button id="searchBtn" class="search-btn" aria-label="Search">⌕</button>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="addVideoBtn" title="Add video URL">＋</button>
+        <button class="profile-btn" id="profileBtn">Sign in</button>
+      </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+      <nav>
+        <a class="nav-item active" href="#" data-page="home"><span>⌂</span> Home</a>
+        <a class="nav-item" href="#" data-page="shorts"><span>▣</span> Shorts</a>
+        <a class="nav-item" href="#" data-page="subscriptions"><span>▤</span> Subscriptions</a>
+        <div class="nav-divider"></div>
+        <div class="nav-heading">You</div>
+        <a class="nav-item" href="#" data-page="library"><span>▣</span> Library</a>
+        <a class="nav-item" href="#" data-page="history"><span>◷</span> History</a>
+        <a class="nav-item" href="#" data-page="liked"><span>♡</span> Liked videos</a>
+      </nav>
+      <div class="sidebar-note">A simple front-end video browsing demo.</div>
+    </aside>
+
+    <main class="main-content" id="mainContent">
+      <div class="chips" id="chips">
+        <button class="chip selected" data-category="All">All</button>
+        <button class="chip" data-category="Music">Music</button>
+        <button class="chip" data-category="Technology">Technology</button>
+        <button class="chip" data-category="Gaming">Gaming</button>
+        <button class="chip" data-category="Education">Education</button>
+        <button class="chip" data-category="News">News</button>
+        <button class="chip" data-category="Movies">Movies</button>
+      </div>
+
+      <section id="homePage" class="page-section">
+        <div class="section-heading"><div><h1>Recommended</h1><p>Discover videos picked for your demo home page.</p></div><button class="outline-btn" id="pasteUrlBtn">＋ Add video URL</button></div>
+        <div class="video-grid" id="videoGrid"></div>
+      </section>
+
+      <section id="shortsPage" class="page-section hidden">
+        <div class="section-heading"><div><h1>Shorts</h1><p>Short-form videos from your demo collection.</p></div></div>
+        <div class="shorts-grid" id="shortsGrid"></div>
+      </section>
+
+      <section id="subscriptionsPage" class="page-section hidden">
+        <div class="section-heading"><div><h1>Subscriptions</h1><p>Channels you have subscribed to in this browser.</p></div></div>
+        <div id="subscriptionsList" class="empty-state">You haven't subscribed to any channels yet.</div>
+      </section>
+
+      <section id="libraryPage" class="page-section hidden">
+        <div class="section-heading"><div><h1>Library</h1><p>Your saved videos and recently watched content.</p></div></div>
+        <h2 class="subheading">Saved videos</h2><div class="video-grid" id="savedGrid"></div>
+        <h2 class="subheading">Watch history</h2><div class="video-grid" id="historyGrid"></div>
+      </section>
+
+      <section id="historyPage" class="page-section hidden">
+        <div class="section-heading"><div><h1>History</h1><p>Videos opened on this device.</p></div></div>
+        <div class="video-grid" id="historyOnlyGrid"></div>
+      </section>
+
+      <section id="likedPage" class="page-section hidden">
+        <div class="section-heading"><div><h1>Liked videos</h1><p>Videos you liked in this browser.</p></div></div>
+        <div class="video-grid" id="likedGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="videoModal">
+    <div class="modal-card player-card">
+      <button class="close-btn" data-close="videoModal">✕</button>
+      <div class="player-frame" id="playerFrame"></div>
+      <div class="player-info">
+        <div><h2 id="playerTitle">Video title</h2><p id="playerChannel" class="muted"></p></div>
+        <div class="player-actions"><button id="likeBtn" class="action-btn">♡ Like</button><button id="subscribeBtn" class="action-btn">＋ Subscribe</button><button id="saveBtn" class="action-btn">▣ Save</button></div>
+      </div>
+      <p class="muted small" id="playerDescription"></p>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="addModal">
+    <div class="modal-card form-card">
+      <button class="close-btn" data-close="addModal">✕</button>
+      <h2>Add a YouTube video</h2><p class="muted">Paste a YouTube video or Shorts URL to add it to your home page.</p>
+      <label for="videoUrlInput">YouTube URL</label><input id="videoUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+      <label for="videoTitleInput">Video title (optional)</label><input id="videoTitleInput" type="text" placeholder="My video title" />
+      <label for="videoChannelInput">Channel name (optional)</label><input id="videoChannelInput" type="text" placeholder="Channel name" />
+      <button class="primary-btn full" id="saveVideoUrlBtn">Add video</button><p class="form-message" id="addMessage"></p>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="loginModal">
+    <div class="modal-card form-card login-card">
+      <button class="close-btn" data-close="loginModal">✕</button>
+      <div class="login-logo">▶</div><h2>Sign in</h2><p class="muted">Use Google sign-in or continue as a local demo guest.</p>
+      <div id="googleButton" class="google-button-slot"></div>
+      <button class="outline-btn full" id="guestBtn">Continue as guest</button>
+      <p class="tiny muted">Real Google sign-in requires your own Google OAuth Client ID. See README.</p>
+      <button class="text-btn" id="signOutBtn">Sign out</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
